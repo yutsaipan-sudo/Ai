@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 華語教學工具平台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3fb;color:#292638;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",Arial,sans-serif}
+header{background:linear-gradient(135deg,#e8ddff,#f6e9fb);padding:30px 18px;text-align:center}header h1{font-size:30px;margin:0 0 8px}header p{color:#655d77;line-height:1.6}
+main{max-width:900px;margin:25px auto;padding:0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card,.panel{background:white;border-radius:18px;padding:22px;box-shadow:0 5px 22px #31234b0b}.tag{font-size:12px;color:#8b78b7;font-weight:bold;letter-spacing:1px}.card h2{font-size:21px;margin:10px 0}.card p{color:#716b7d;line-height:1.7;min-height:52px}
+button{border:0;border-radius:11px;background:#765bb4;color:white;padding:12px 17px;font-weight:bold;cursor:pointer;font-size:15px}button:hover{background:#60489b}.secondary{background:#eee8f8;color:#5e4a8d}
+label{display:block;font-weight:bold;margin:15px 0 7px}input,textarea,select{width:100%;padding:12px;border:1px solid #d9d2e7;border-radius:10px;font-size:16px;background:white;color:#292638}textarea{min-height:90px}.result{white-space:pre-wrap;line-height:1.85;background:#f7f4fc;padding:17px;border-radius:12px;margin-top:20px}.note{font-size:13px;color:#827a91;line-height:1.6}footer{text-align:center;color:#8d859c;padding:25px;font-size:13px}
+</style></head><body>
+<header><h1>AI 華語教學工具平台</h1><p>華語備課、詞彙與語法教學、學習診斷及課堂活動小工具</p></header>
+<main><div id="home" class="grid"></div><section id="tool" class="panel" style="display:none"><button class="secondary" onclick="home()">← 回工具首頁</button><h2 id="title"></h2><p id="desc"></p><div id="fields"></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button onclick="generate()">產生教學內容</button><button id="copy" class="secondary" style="display:none" onclick="copyResult()">複製結果</button></div><div id="result" class="result" style="display:none"></div><p class="note">此版本是瀏覽器內的互動式教學輔助模板，沒有連接外部 AI 模型。教師請依實際教材與語境核對、修改內容。</p></section></main>
+<footer>AI Chinese Teaching Assistant © 2026｜華語教學工具平台</footer>
+<script>
+const data=[
+["01","生詞簡報生成器","整理詞義、拼音提示、例句與課堂活動。",["生詞","程度","情境"]],
+["02","語法教學生成器","依句型建立教學流程、例句方向與練習。",["句型","程度","主題"]],
+["03","生詞情境圖像助手","建立圖片描述、情境與詞彙觀察問題。",["生詞","圖片情境","程度"]],
+["04","華語句型練習題","依照句型和程度建立造句與情境練習。",["句型或詞彙","程度","題數"]],
+["05","學習診斷與補救教學","分析學生答案並提供錯誤觀察與補救建議。",["學習重點","學生作答","教師參考答案"]],
+["06","漢字學習助手","從字形觀察、詞語延伸和書寫活動設計漢字教學。",["漢字","程度","相關詞語"]],
+["07","情境對話生成器","依生活情境設計口語角色扮演活動。",["情境","角色","程度"]],
+["08","華語課堂活動設計器","產生暖身、分組任務、口語活動與學習檢核。",["課程主題","程度","課堂時間","教學目標"]]
+];
+let current=0;
+function home(){document.getElementById("tool").style.display="none";document.getElementById("home").style.display="grid"}
+function openTool(i){current=i;document.getElementById("home").style.display="none";document.getElementById("tool").style.display="block";document.getElementById("title").textContent=data[i][1];document.getElementById("desc").textContent=data[i][2];document.getElementById("result").style.display="none";document.getElementById("copy").style.display="none";
+let f=data[i][3],h="";
+f.forEach((x,j)=>{let id="f"+j;h+="<label>"+x+"</label>";if(x==="程度")h+='<select id="'+id+'"><option>初級</option><option>中級</option><option>高級</option></select>';else if(x==="題數")h+='<select id="'+id+'"><option>3</option><option>5</option><option>8</option></select>';else if(x==="課堂時間")h+='<select id="'+id+'"><option>15分鐘</option><option>30分鐘</option><option>50分鐘</option></select>';else if(x==="圖片情境"||x==="學生作答"||x==="教學目標")h+='<textarea id="'+id+'" placeholder="請輸入內容"></textarea>';else h+='<input id="'+id+'" placeholder="請輸入'+x+'">';});document.getElementById("fields").innerHTML=h}
+data.forEach((d,i)=>{document.getElementById("home").innerHTML+='<article class="card"><span class="tag">TOOL '+d[0]+'</span><h2>'+d[1]+'</h2><p>'+d[2]+'</p><button onclick="openTool('+i+')">開啟工具 →</button></article>'});
+function v(i){return document.getElementById("f"+i).value.trim()}
+function generate(){let a=data[current],x=v(0),y=v(1),z=v(2),out="";
+if(!x){alert("請先輸入"+a[3][0]);return}
+if(current===0)out="生詞簡報｜"+x+"\n程度："+y+"｜情境："+(z||"日常生活")+"\n\n1. 生詞導入：展示情境，請學生猜測詞義。\n2. 詞義說明：教師用簡單語言解釋詞語並介紹常見搭配。\n3. 例句：請教師依詞義補上自然例句，並讓學生仿說。\n4. 練習：兩人一組，使用生詞進行對話或造句。\n5. 檢核：請學生說明詞義並獨立造句。";
+if(current===1)out="語法教學｜"+x+"\n程度："+y+"｜主題："+(z||"日常生活")+"\n\n1. 導入：以主題圖片或短對話引起動機。\n2. 句型說明：呈現「"+x+"」，解釋結構、意思和使用情境。\n3. 例句示範：教師示範並帶領學生觀察語序。\n4. 控制練習：提供詞語，讓學生依句型完成句子。\n5. 溝通活動：兩人一組進行情境對話。\n6. 學習檢核：學生獨立造句，教師檢查語意和語序。";
+if(current===2)out="生詞："+x+"\n程度："+z+"\n圖像描述提示：請繪製適合華語學習者的清晰教學插圖，主題為「"+x+"」。情境："+(y||"清楚呈現詞義的日常生活場景")+"。主體明確、背景簡單、色彩柔和，不要在圖片中加入文字。\n\n引導問題：1. 圖片中看到了什麼？ 2. 發生了什麼事？ 3. 圖片如何表現生詞？ 4. 請用生詞說一句話。";
+if(current===3){let n=Number(z)||3;out="華語句型練習｜"+x+"\n程度："+y+"\n\n";for(let i=1;i<=n;i++)out+=i+". 請使用「"+x+"」完成一句話。情境提示："+["上學","吃飯","天氣","朋友","週末","購物","旅行","家庭"][((i-1)%8)]+"。\n";out+="\n教師可依語意、語序及句型使用是否恰當進行評分。"}
+if(current===4)out="學習重點："+x+"\n學生作答："+y+"\n教師參考："+(z||"請教師補充正確表達")+"\n\n初步診斷流程：\n1. 先確認學生原本想表達的意思。\n2. 對照目標句型，檢查語序、詞語搭配及助詞使用。\n3. 用例句標示問題位置，示範修改方式。\n4. 讓學生口頭仿說，再自行改寫。\n5. 提供兩題相似情境練習，檢查是否能正確運用。\n\n注意：單一句子不足以確定錯誤原因，教師需依上下文判斷。";
+if(current===5)out="漢字學習助手｜"+x+"\n程度："+y+"\n詞語延伸："+(z||"請教師補充相關詞語")+"\n\n字形觀察：請學生觀察字形、筆畫方向與部件位置。\n部件提示：找出熟悉的部件，討論部件可能提供的字義或字音線索。\n教學活動：1. 看字辨認 2. 部件尋找 3. 漢字與詞語配對 4. 選詞造句 5. 教師示範筆順後跟寫。\n\n提醒：正式部首、筆順及字源請以字典或教材核對。";
+if(current===6)out="情境對話設計｜"+x+"\n角色："+(y||"甲與乙")+"｜程度："+z+"\n\n對話任務：\n甲：你好，請問可以幫我一下嗎？\n乙：當然可以，你想要什麼？\n甲：我想了解這個情境的相關資訊。\n乙：好的，我來為你說明。\n甲：請問還有其他選擇嗎？\n乙：有的，你可以再看看。\n甲：謝謝你的幫忙。\n乙：不客氣，希望你一切順利。\n\n教學活動：圈出關鍵詞、角色扮演、替換台詞並重新演練。請依情境調整對話內容。";
+if(current===7){let m=parseInt(y)||30;out="課堂活動設計｜"+x+"\n程度："+y+"｜時間："+z+"\n目標："+(document.getElementById("f3")?v(3):"學生理解並運用本課重點")+"\n\n暖身導入：展示圖片或提問，分享相關經驗。\n教師示範：介紹主題詞彙與句型，示範短對話。\n分組任務：學生合作完成情境任務，輪流扮演角色。\n分享檢核：小組展示，教師依目標檢查詞彙與表達。\n教材準備：情境圖片、詞語卡、任務單。\n差異化：初級提供句型框架；中級增加資訊差任務；高級加入討論與延伸表達。"}
+document.getElementById("result").textContent=out;document.getElementById("result").style.display="block";document.getElementById("copy").style.display="inline-block"}
+function copyResult(){navigator.clipboard.writeText(document.getElementById("result").textContent).then(()=>alert("已複製！")).catch(()=>alert("請長按結果文字複製"))}
+</script></body></html>
